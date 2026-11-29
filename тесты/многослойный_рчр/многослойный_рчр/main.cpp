@@ -13,6 +13,18 @@ using namespace std;
 
 
 
+int callback(void* notUsed, int colCount, char** columns, char** colNames) {
+    for (int i = 0; i < colCount; i++) {
+        printf("%s = %s\n", colNames[i], columns[i] ? columns[i] : "NULL");
+    }
+    printf("\n");
+    return 0;
+}
+
+
+
+
+
 int main()
 {
     setlocale(LC_ALL, "Russian");
@@ -35,8 +47,25 @@ int main()
 
 
     sqlite3* db;
-    int result = sqlite3_open("data/network.db", &db);
-    printf("result = %d\n", result);
+    char* err_msg = 0;
+    int rc = sqlite3_open("data/network.db", &db);
+    if (rc != SQLITE_OK) {
+        sqlite3_close(db);
+        return 1;
+    }
+
+    const char* query = "SELECT * FROM all_matrices;";
+    rc = sqlite3_exec(db, query, callback, 0, &err_msg);
+    if (rc != SQLITE_OK) {
+        printf("SQL error: %s\n", err_msg);
+        sqlite3_free(err_msg);
+        sqlite3_close(db);
+        return 1;
+    }
+
+
+
     sqlite3_close(db);
+    return 0;
 }
 
