@@ -66,10 +66,15 @@ c.execute(
 "   size_y int"
 ");"
 )
+db.commit()
 
 
 
 for i in range(len(neurons)-1):
+    request = f"INSERT INTO all_matrices VALUES ({i}, {neurons[i]}, {neurons[i+1]})"
+    c.execute(request)
+    db.commit()
+
     request = f"CREATE TABLE m_{i} (row_num float AUTO INCREMENT PRIMARY KEY, "
 
     for j in range(neurons[i]):
@@ -77,6 +82,7 @@ for i in range(len(neurons)-1):
         request += ',' if (j < neurons[i]-1) else ");"
 
     c.execute(request)
+    db.commit()
 
     request = f"INSERT INTO m_{i} VALUES "
     for j in range(neurons[i+1]):
@@ -87,6 +93,7 @@ for i in range(len(neurons)-1):
         request += ", " if (j < neurons[i+1]-1) else ';'
 
     c.execute(request)
+    db.commit()
 
 
 
