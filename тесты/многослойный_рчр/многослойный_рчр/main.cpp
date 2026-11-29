@@ -13,12 +13,46 @@ using namespace std;
 
 
 
-int callback(void* notUsed, int colCount, char** columns, char** colNames) {
-    for (int i = 0; i < colCount; i++) {
-        printf("%s = %s\n", colNames[i], columns[i] ? columns[i] : "NULL");
+int print_SQL_result(void* result, int argc, char** argv, char** colNames) {
+    for (int i = 0; i < argc; i++) {
+        printf("%s = %s\n", colNames[i], argv[i] ? argv[i] : "NULL");
     }
     printf("\n");
     return 0;
+}
+
+
+
+
+
+int oneline_SQL_result(vector<char*> result, int argc, char** argv, char** colNames) {
+    /* 
+    преднозначенно исключительно для запросов, 
+    результатом которых является ровно одна строка
+    (обычно по id)
+
+    Для удобства работы с типами, выдаёт vector<string> -- 
+    для дальнейшего преобразования в, например,
+    int -- необходима доп обработка
+    */
+
+    for (int i = 0; i < argc; i++) {
+        result.push_back(argv[i]);
+    }
+
+    return 0;
+}
+
+
+
+
+
+Eigen::Matrix2d SQL_to_Matrix(string matrix_id) {
+    Eigen::Matrix2d W;
+
+
+
+    return W;
 }
 
 
@@ -55,13 +89,18 @@ int main()
     }
 
     const char* query = "SELECT * FROM all_matrices;";
-    rc = sqlite3_exec(db, query, callback, 0, &err_msg);
+    /*
+    rc = sqlite3_exec(db, query, print_SQL_result, 0, &err_msg);
     if (rc != SQLITE_OK) {
         printf("SQL error: %s\n", err_msg);
         sqlite3_free(err_msg);
         sqlite3_close(db);
         return 1;
     }
+    */
+    vector<char*> result;
+    rc = sqlite3_exec(db, query, print_SQL_result, result, &err_msg);
+
 
 
 
