@@ -10,6 +10,9 @@
 using namespace std;
 
 
+
+
+
 int main()
 {
     setlocale(LC_ALL, "Russian");
@@ -31,6 +34,9 @@ int main()
     */
 
 
-
+    sqlite3* db;
+    int result = sqlite3_open("data/network.db", &db);
+    printf("result = %d\n", result);
+    sqlite3_close(db);
 }
 
