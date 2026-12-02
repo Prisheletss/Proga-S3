@@ -1,4 +1,4 @@
-#pragma once
+# pragma once
 # include "includes.h"
 
 
@@ -106,7 +106,15 @@ Eigen::MatrixXf load_matrix(sqlite3* db, int id)
 
 
 
-vector<Eigen::MatrixXf> get_all_matrices(sqlite3* db) {
+vector<Eigen::MatrixXf> get_all_matrices() {
+    sqlite3* db;
+    int rc = sqlite3_open("data/network.db", &db);
+    if (rc != SQLITE_OK) {
+        sqlite3_close(db);
+        throw "Cannot open database";
+    }
+
+
     sqlite3_stmt* stmt = nullptr;
     const char* sql = "SELECT COUNT(*) FROM all_matrices;";
 
@@ -128,6 +136,9 @@ vector<Eigen::MatrixXf> get_all_matrices(sqlite3* db) {
         one = load_matrix(db, i);
         ans.push_back(one);
     }
+
+
+    sqlite3_close(db);
 
     return ans;
 }

@@ -129,6 +129,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="includes.h" />
+    <ClInclude Include="maths.h" />
     <ClInclude Include="sql_readers.h" />
     <ClInclude Include="sqlite3.h" />
   </ItemGroup>
