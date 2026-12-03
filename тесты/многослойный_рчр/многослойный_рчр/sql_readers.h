@@ -17,9 +17,17 @@ int print_SQL_result(void* result, int argc, char** argv, char** colNames) {
 
 
 
+Eigen::MatrixXf read_matrix(sqlite3* db, int size_x, int size_y, string name) {
+
+}
+
+
+
+
+
 // Загружает матрицу с заданным id из БД.
 // Возвращает Eigen::MatrixXf размера (size_y x size_x).
-Eigen::MatrixXf load_matrix(sqlite3* db, int id)
+Eigen::MatrixXf load_matrix(sqlite3* db, int id, string typical_name)
 {
     // ---------- 1. Узнаём размеры ----------
     sqlite3_stmt* stmt = nullptr;
@@ -106,7 +114,7 @@ Eigen::MatrixXf load_matrix(sqlite3* db, int id)
 
 
 
-vector<Eigen::MatrixXf> get_all_matrices() {
+vector<Eigen::MatrixXf> get_all_matrices(string typical_name) {
     sqlite3* db;
     int rc = sqlite3_open("data/network.db", &db);
     if (rc != SQLITE_OK) {

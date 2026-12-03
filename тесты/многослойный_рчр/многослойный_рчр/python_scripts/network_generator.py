@@ -75,6 +75,10 @@ for i in range(len(neurons)-1):
     c.execute(request)
     db.commit()
 
+    request = f"CREATE TABLE b_{i} (row_num float AUTO INCREMENT PROMARY KEY, value float)"
+    c.execute(request)
+    db.commit()
+
     request = f"CREATE TABLE m_{i} (row_num float AUTO INCREMENT PRIMARY KEY, "
 
     for j in range(neurons[i]):
@@ -86,6 +90,9 @@ for i in range(len(neurons)-1):
 
     request = f"INSERT INTO m_{i} VALUES "
     for j in range(neurons[i+1]):
+        c.execute(f"INSERT INTO b_{i} VALUES ({j}, {10*random() - 5});")
+        db.commit()
+
         request += f"({j}, "
         for k in range(neurons[i]):
             request += f"{10*random() - 5}"
