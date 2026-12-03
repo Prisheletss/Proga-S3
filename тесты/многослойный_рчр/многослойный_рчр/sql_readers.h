@@ -118,7 +118,7 @@ Eigen::MatrixXf load_matrix(sqlite3* db, int id, string typical_name)
 
 
 
-vector<Eigen::MatrixXf> get_all_matrices() {
+tuple<vector<Eigen::MatrixXf>, vector<Eigen::VectorXf>> get_all_WB() {
     sqlite3* db;
     int rc = sqlite3_open("data/network.db", &db);
     if (rc != SQLITE_OK) {
@@ -142,15 +142,26 @@ vector<Eigen::MatrixXf> get_all_matrices() {
         throw "Some was accured... len=-1";
 
 
-    vector<Eigen::MatrixXf> ans;
-    Eigen::MatrixXf one;
+    vector<Eigen::MatrixXf> weights;
+    vector<Eigen::VectorXf> biases;
+    Eigen::MatrixXf all, w;
+    Eigen::VectorXf b;
+    int size_x, size_y;
     for (int i = 0; i < n; i++) {
-        one = load_matrix(db, i, "m");
-        ans.push_back(one);
+        all = load_matrix(db, i, "m");
+        size_x = all.cols() - 2;
+        size_y = all.rows();
+        w = all.block(0, 1, size_x, size_y);
+        weights.push_back(w);
     }
 
 
     sqlite3_close(db);
 
     return ans;
+}
+
+
+tuple<int, int> f() {
+    return make_tuple(1, 2);
 }
