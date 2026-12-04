@@ -17,7 +17,7 @@ int print_SQL_result(void* result, int argc, char** argv, char** colNames) {
 
 
 
-int get_matrices_count() {
+int get_lines_count(string table_name) {
     sqlite3* db;
     int rc = sqlite3_open("data/network.db", &db);
     if (rc != SQLITE_OK) {
@@ -27,7 +27,8 @@ int get_matrices_count() {
 
 
     sqlite3_stmt* stmt = nullptr;
-    const char* sql = "SELECT COUNT(*) FROM all_matrices;";
+    string querry = "SELECT COUNT(*) FROM " + table_name + ";";
+    const char* sql = querry.c_str();
 
     if (sqlite3_prepare_v2(db, sql, -1, &stmt, nullptr) != SQLITE_OK)
         throw runtime_error(string("prepare(count): ") + sqlite3_errmsg(db));
@@ -43,6 +44,15 @@ int get_matrices_count() {
     sqlite3_close(db);
 
     return n;
+}
+
+
+
+
+
+int get_matrices_count() {
+    int ans = get_lines_count("all_matrices");
+    return ans;
 }
 
 
@@ -163,6 +173,9 @@ tuple<Eigen::MatrixXf, Eigen::VectorXf> get_WB(int index) {
     }
     
     Eigen::MatrixXf all = load_matrix(db, index, "m");
+
+    sqlite3_close(db);
+
     int size_x = all.cols() - 1;
     int size_y = all.rows();
     
@@ -202,4 +215,12 @@ get_all_WB() {
     tuple<vector<Eigen::MatrixXf>, vector<Eigen::VectorXf>> 
         ans = make_tuple(weights, biases);
     return ans;
+}
+
+
+
+
+
+tuple<string, Eigen::VectorXf> get_random_word() {
+
 }

@@ -90,4 +90,35 @@ Eigen::VectorXf perceptron(Eigen::VectorXf input) {
 
 
 
+/*
+Eigen::VectorXf perceptron(Eigen::VectorXf input) {
+    Eigen::VectorXf ans = input;
 
+    tuple<Eigen::MatrixXf, Eigen::VectorXf> WB;
+    Eigen::MatrixXf w;
+    Eigen::VectorXf b;
+    int n = get_matrices_count();
+
+    for (int i = 0; i < n; i++) {
+        WB = get_WB(i);
+        tie(w, b) = WB;
+
+        ans = w * ans;
+        ans = ans + b;
+
+        ans = ans.unaryExpr(&sigmoid);
+        /
+        вычисляет только сигмоиду, а я ещё хотел
+        посмотреть, как использование различных функций
+        активации влияет на скорость обучения влияет на
+        скорость обучения и точность результатов
+        --
+        мб надо в параметр этой хрени помимо входного
+        вектора подать необязательный параметр,
+        являющийся индентификатором используемого метода
+        /
+    }
+
+    return ans;
+}
+*/
