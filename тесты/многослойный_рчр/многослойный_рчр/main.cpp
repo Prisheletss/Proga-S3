@@ -1,4 +1,5 @@
 ﻿# include "sql_readers.h"
+# include "maths.h"
 
 
 
@@ -8,7 +9,7 @@ void main()
 {
     setlocale(LC_ALL, "Russian");
 
-    vector<Eigen::MatrixXf> all_matrices = get_all_matrices();
-    
+    Eigen::VectorXf x;
+    Eigen::VectorXf y = perceptron(x);
 }
 
