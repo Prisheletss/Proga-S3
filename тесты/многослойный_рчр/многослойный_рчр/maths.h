@@ -5,23 +5,73 @@
 
 
 
+float sigmoid(float x) {
+    float ans = 1 + exp(-x);
+    return 1 / ans;
+}
+
+
+
+
+
+float ReLU(float x) {
+    float ans = x + abs(x);
+    return ans / 2;
+}
+
+
+
+
+float softmax(Eigen::VectorXf vec, int index,  float T) {
+    float denominator = 0;
+    for (int i = 0; i < vec.size(); i++) {
+        denominator += exp(vec[i] / T);
+    }
+
+    float ans = exp(vec[index] / T);
+    return ans / denominator;
+}
+
+
+
+
+
+Eigen::VectorXf softmax(Eigen::VectorXf vec, float T) {
+    Eigen::VectorXf ans;
+    float denominator = 0;
+    int n = vec.size();
+
+    for (int i = 0; i < n; i++) {
+        denominator += exp(vec[i] / T);
+    }
+
+    for (int i = 0; i < n; i++) {
+        ans << exp(vec[i] / T) / denominator;
+    }
+
+    return ans;
+}
+
+
+
+
+
 Eigen::VectorXf perceptron(Eigen::VectorXf input) {
     Eigen::VectorXf ans = input;
+    
+    tuple<Eigen::MatrixXf, Eigen::VectorXf> WB;
+    Eigen::MatrixXf w;
+    Eigen::VectorXf b;
+    int n = get_matrices_count();
 
-    tuple<vector<Eigen::MatrixXf>, vector<Eigen::VectorXf>>
-        all_WB = get_all_WB();
-
-    vector<Eigen::MatrixXf> all_W;
-    vector<Eigen::VectorXf> all_B;
-    tie(all_W, all_B) = all_WB;
-
-    int n = all_B.size();
     for (int i = 0; i < n; i++) {
-        ans = all_W[i] * ans + all_B[i];
+        WB = get_WB(i);
+        tie(w, b) = WB;
 
-        ans = ans.unaryExpr(
-            [](double x) { return 1 / (1 + exp(-x)); }
-        );
+        ans = w * ans;
+        ans = ans + b;
+
+        ans = ans.unaryExpr(&sigmoid);
         /*
         вычисляет только сигмоиду, а я ещё хотел
         посмотреть, как использование различных функций
@@ -36,3 +86,8 @@ Eigen::VectorXf perceptron(Eigen::VectorXf input) {
 
     return ans;
 }
+
+
+
+
+
