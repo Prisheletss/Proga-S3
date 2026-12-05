@@ -20,7 +20,6 @@ c = db.cursor()
 c.execute("DROP TABLE IF EXISTS training_data")
 
 c.execute("""CREATE TABLE training_data (
-    id int AUTO INCREMENT PRIMARY KEY,
     word varchar(20),
     noun int(1) DEFAULT 0,
     adjective int(1) DEFAULT 0,

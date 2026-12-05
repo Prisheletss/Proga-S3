@@ -125,11 +125,15 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="main.cpp" />
+    <ClCompile Include="maths.cpp" />
+    <ClCompile Include="parsers.cpp" />
     <ClCompile Include="sqlite3.c" />
+    <ClCompile Include="sql_readers.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="includes.h" />
     <ClInclude Include="maths.h" />
+    <ClInclude Include="parsers.h" />
     <ClInclude Include="sql_readers.h" />
     <ClInclude Include="sqlite3.h" />
   </ItemGroup>
