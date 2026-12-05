@@ -17,9 +17,12 @@ int print_SQL_result(void* result, int argc, char** argv, char** colNames) {
 
 
 
-int get_lines_count(string table_name) {
+int get_lines_count(string database_name, string table_name) {
     sqlite3* db;
-    int rc = sqlite3_open("data/network.db", &db);
+
+    database_name = "data/" + database_name + ".db";
+    const char* name = database_name.c_str();
+    int rc = sqlite3_open(name, &db);
     if (rc != SQLITE_OK) {
         sqlite3_close(db);
         throw "Cannot open database";
@@ -51,7 +54,7 @@ int get_lines_count(string table_name) {
 
 
 int get_matrices_count() {
-    int ans = get_lines_count("all_matrices");
+    int ans = get_lines_count("network", "all_matrices");
     return ans;
 }
 
@@ -65,7 +68,7 @@ Eigen::MatrixXf read_matrix(sqlite3* db, int size_x, int size_y, string name) {
     // Сортируем по row_num, а не по rowid — это единственный надёжный
     // способ восстановить исходный порядок строк.
     const string sqlData =
-        "SELECT * FROM " + name + " ORDER BY row_num;";
+        "SELECT * FROM " + name + ";";
     
     sqlite3_stmt* stmt = nullptr;
 
@@ -76,7 +79,7 @@ Eigen::MatrixXf read_matrix(sqlite3* db, int size_x, int size_y, string name) {
     if (sqlite3_column_count(stmt) != size_x + 1) {
         const int got = sqlite3_column_count(stmt);
         sqlite3_finalize(stmt);
-        throw std::runtime_error( // ???
+        throw std::runtime_error(
             "column count mismatch in " + name +
             ": expected " + to_string(size_x + 1) +
             ", got " + to_string(got));
@@ -222,5 +225,62 @@ get_all_WB() {
 
 
 tuple<string, Eigen::VectorXf> get_random_word() {
+    int n = get_lines_count("training_data", "training_data");
+
+    int id = (rand() % n);
+
+    sqlite3* db;
+    int rc = sqlite3_open("data/network.db", &db);
+    if (rc != SQLITE_OK) {
+        sqlite3_close(db);
+        throw "Cannot open database";
+    }
+
+
+    const char* sql = "SELECT * FROM training_data WHERE id = ?;";
+
+    sqlite3_stmt* stmt = nullptr;
+    if (sqlite3_prepare_v2(db, sql, -1, &stmt, nullptr) != SQLITE_OK) {
+        throw runtime_error(string("prepare failed: ") + sqlite3_errmsg(db));
+    }
+
+    sqlite3_bind_int(stmt, 1, id);
+
+
+    tuple<string, Eigen::VectorXf> result;
+    rc = sqlite3_step(stmt);
+    if (rc == SQLITE_ROW) {
+        const unsigned char* wordText = sqlite3_column_text(stmt, 0);
+        string word = wordText ? reinterpret_cast<const char*>(wordText) : "";
+
+        Eigen::VectorXf vec(9);
+        for (int i = 0; i < 9; ++i) {
+            // столбцы 1..9 — числа
+            vec(i) = static_cast<float>(sqlite3_column_double(stmt, i + 1));
+        }
+        result = make_tuple(move(word), move(vec));
+    }
+    else if (rc == SQLITE_DONE) {
+        sqlite3_finalize(stmt);
+        throw runtime_error("row with id=" + to_string(id) + " not found");
+    }
+    else {
+        string err = sqlite3_errmsg(db);
+        sqlite3_finalize(stmt);
+        throw runtime_error("step failed: " + err);
+    }
+
+
+    sqlite3_finalize(stmt);
+    sqlite3_close(db);
+
+    return result;
+}
+
+
+
+
+
+Eigen::VectorXf word_to_vec(string word) {
 
 }

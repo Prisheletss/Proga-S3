@@ -50,19 +50,19 @@ files = {
 for filename in files:
     print(filename)
     file = open(f"../data/training data/{filename}.txt", 'r', -1, "utf-8")
-    comand = "INSERT INTO `training_data` (`word`, " + f"`{files[filename]}`) VALUES"
+    command = "INSERT INTO training_data (word, " + f"{files[filename]}) VALUES"
     t = 0
 
     for line in file:
         if t != 0:
-            comand += ", "
+            command += ", "
         if '\n' in line:
             line = line[0:-1]
-        comand += f"('{line}', 1)"
+        command += f"('{line}', 1)"
         t += 1
 
-    comand += ';'
-    c.execute(comand)
+    command += ';'
+    c.execute(command)
     db.commit()
 
 db.close()
