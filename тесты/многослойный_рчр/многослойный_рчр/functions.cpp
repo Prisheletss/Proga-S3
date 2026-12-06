@@ -18,7 +18,7 @@ void random_word_test(int type, float T) {
     x = word_to_vec(word);
 
     Eigen::VectorXf y = perceptron(x, type, T);
+    string part = rand_ans(y);
 
-    cout << word << endl;
-    cout << y;
+    cout << word << ": " << part << endl;
 }

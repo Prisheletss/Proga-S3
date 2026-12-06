@@ -15,4 +15,3 @@ void main()
     
     random_word_test(1, 1);
 }
-

@@ -109,3 +109,52 @@ Eigen::VectorXf word_to_vec(const string& word) {
 
     return v;
 }
+
+
+
+
+
+string vec_index_to_word(int index) {
+    if (index == 0) { return "сущ"; }
+    else if (index == 1) { return "прил"; }
+    else if (index == 2) { return "числ"; }
+    else if (index == 3) { return "мм"; }
+    else if (index == 4) { return "глаг"; }
+    else if (index == 5) { return "нар"; }
+    else if (index == 6) { return "прич"; }
+    else if (index == 7) { return "дееприч"; }
+    else if (index == 8) { return "союз"; }
+}
+
+
+
+
+
+string best_ans(Eigen::VectorXf vec) {
+    int index;
+    vec.maxCoeff(&index);
+
+    return vec_index_to_word(index);
+}
+
+
+
+
+
+string rand_ans(Eigen::VectorXf vec) {
+    vector<float> ranges;
+    ranges.push_back(0);
+
+    int n = vec.size();
+    for (int i = 0; i < n-1; i++) {
+        ranges.push_back(ranges[i] + vec[i]);
+    }
+    ranges.push_back(1);
+
+    float r = ((float)rand() / (RAND_MAX));
+    for (int i = 0; i < n; i++) {
+        if ((r >= ranges[i]) && (r <= ranges[i + 1])) {
+            return vec_index_to_word(i);
+        }
+    }
+}
