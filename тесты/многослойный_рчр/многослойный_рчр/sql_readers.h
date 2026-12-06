@@ -1,7 +1,8 @@
 # pragma once
 # include "includes.h"
-# include "maths.h"
+# include "functions.h"
 # include "parsers.h"
+# include "maths.h"
 
 int print_SQL_result(void* result, int argc, char** argv, char** colNames);
 int get_lines_count(string database_name, string table_name);
