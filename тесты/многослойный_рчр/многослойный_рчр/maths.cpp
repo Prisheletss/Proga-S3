@@ -247,15 +247,7 @@ void gradient_descend(Eigen::VectorXf arg, Eigen::VectorXf target) {
 
 
     tuple<vector<Eigen::MatrixXf>, vector<Eigen::VectorXf>>
-        all_WB = get_all_WB(),
-        all_WB_;
-    
-    vector<Eigen::MatrixXf> all_W, all_W_;
-    vector<Eigen::VectorXf> all_B, all_B_;
-    Eigen::MatrixXf w, w_;
-    Eigen::VectorXf b, b_;
-
-    tie(all_W, all_B) = all_WB;
+        all_WB = get_all_WB();
 
 
     Eigen::VectorXf result = perceptron(arg);
@@ -263,54 +255,43 @@ void gradient_descend(Eigen::VectorXf arg, Eigen::VectorXf target) {
 
     string col_name;
 
-    int deep = all_W.size();
+    int deep = get<0>(all_WB).size();
     int size_x, size_y;
 
 
 
     for (int id = 0; id < deep; id++) {
-        w = all_W[id];
-        b = all_B[id];
-
-        size_x = w.cols();
-        size_y = w.rows();
+        size_x = get<0>(all_WB)[id].cols();
+        size_y = get<0>(all_WB)[id].rows();
 
         for (int y = 0; y < size_y; y++) {
             printf("matrix: %i, row: %i/%i\n", id, y, size_y);
 
             for (int x = 0; x < size_x; x++) {
-                all_W_ = all_W;
+                get<0>(all_WB)[id](y, x) += D;
 
-                w_ = w;
-                w_(y, x) += D;
+                result = perceptron(arg, all_WB);
+                get<0>(all_WB)[id](y, x) -= D;
 
-                all_W_[id] = w_;
-                all_WB_ = make_tuple(all_W_, all_B);
-
-                result = perceptron(arg, all_WB_);
                 c = cost(result, target);
                 res = c - c_0;
                 res = res / D;
-                res = w_(y, x) + res;
+                res = get<0>(all_WB)[id](y, x) + v*res;
 
                 //cout << "result:\n" << result << "\n\ntarget:\n" << target << "\n\ncost: " << c << "\ndelta: " << delta << "\n\n\n";
 
                 update_table("network", id, y, x, res);
             }
 
-            all_B_ = all_B;
+            get<1>(all_WB)[id](y) += D;
 
-            b_ = b;
-            b_(y) += D;
+            result = perceptron(arg, all_WB);
+            get<1>(all_WB)[id](y) -= D;
 
-            all_B_[id] = b_;
-            all_WB_ = make_tuple(all_W, all_B_);
-
-            result = perceptron(arg, all_WB_);
             c = cost(result, target);
             res = c - c_0;
             res /= D;
-            res = b_(y) + res;
+            res = get<1>(all_WB)[id](y) + v*res;
 
             update_table("network", id, y, -1, res);
         }
