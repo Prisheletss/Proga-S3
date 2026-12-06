@@ -142,6 +142,17 @@ string best_ans(Eigen::VectorXf vec) {
 
 
 
+int best_ans_index(Eigen::VectorXf vec) {
+    int index;
+    vec.maxCoeff(&index);
+
+    return index;
+}
+
+
+
+
+
 string rand_ans(Eigen::VectorXf vec) {
     vector<float> ranges;
     ranges.push_back(0);
