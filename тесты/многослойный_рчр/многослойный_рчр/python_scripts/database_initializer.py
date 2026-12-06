@@ -20,6 +20,7 @@ c = db.cursor()
 c.execute("DROP TABLE IF EXISTS training_data")
 
 c.execute("""CREATE TABLE training_data (
+    id int,
     word varchar(20),
     noun int(1) DEFAULT 0,
     adjective int(1) DEFAULT 0,
@@ -49,7 +50,7 @@ files = {
 for filename in files:
     print(filename)
     file = open(f"../data/training data/{filename}.txt", 'r', -1, "utf-8")
-    command = "INSERT INTO training_data (word, " + f"{files[filename]}) VALUES"
+    command = "INSERT INTO training_data (id, word, " + f"{files[filename]}) VALUES"
     t = 0
 
     for line in file:
@@ -57,7 +58,7 @@ for filename in files:
             command += ", "
         if '\n' in line:
             line = line[0:-1]
-        command += f"('{line}', 1)"
+        command += f"({t}, '{line}', 1)"
         t += 1
 
     command += ';'

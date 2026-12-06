@@ -1,6 +1,7 @@
 # pragma once
 # include "includes.h"
 # include "sql_readers.h"
+# include "sql_writers.h"
 # include "functions.h"
 # include "parsers.h"
 
@@ -223,4 +224,79 @@ Eigen::VectorXf perceptron(Eigen::VectorXf input, int type, float T, tuple<vecto
 
 
 
-//
+float cost(Eigen::VectorXf result, Eigen::VectorXf target) {
+    float ans = 0, d;
+    int n = result.size();
+
+    for (int i = 0; i < n; i++) {
+        d = result[i] - target[i];
+        d = d * d;
+        ans += d;
+    }
+
+    return ans;
+}
+
+
+
+
+
+void gradient(Eigen::VectorXf arg, Eigen::VectorXf target) {
+    int v = 0.01f;
+
+
+    copyDatabase("data/network.db", "data/gradient.db");
+
+    sqlite3* db;
+    int rc = sqlite3_open("data/network.db", &db);
+    if (rc != SQLITE_OK) {
+        sqlite3_close(db);
+        throw "Cannot open database";
+    }
+    
+    
+    tuple<vector<Eigen::MatrixXf>, vector<Eigen::VectorXf>>
+        all_WB = get_all_WB(),
+        all_WB_;
+    
+    vector<Eigen::MatrixXf> all_W, all_W_;
+    vector<Eigen::VectorXf> all_B, all_B_;
+    Eigen::MatrixXf w, w_;
+    Eigen::VectorXf b, b_;
+
+    tie(all_W, all_B) = all_WB;
+
+
+    Eigen::VectorXf result = perceptron(arg);
+    float c_0 = cost(result, target), c, delta;
+
+    int deep = all_W.size();
+    int size_x, size_y;
+
+    for (int id = 0; id < deep; id++) {
+        w = all_W[id];
+        b = all_B[id];
+
+        size_x = w.cols();
+        size_y = w.rows();
+
+        for (int x = 0; x < size_x; x++) {
+            for (int y = 0; y < size_y; y++) {
+                all_W_ = all_W;
+
+                w_ = w;
+                w_(x, y) += v;
+
+                all_W_[id] = w_;
+                all_WB_ = make_tuple(all_W_, all_B);
+
+                result = perceptron(arg, all_WB_);
+                c = cost(result, target);
+                delta = c - c_0;
+                delta /= v;
+
+                update_table(db, id, y, x, delta);
+            }
+        }
+    }
+}
