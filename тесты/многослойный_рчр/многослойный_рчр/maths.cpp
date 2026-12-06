@@ -241,20 +241,11 @@ float cost(Eigen::VectorXf result, Eigen::VectorXf target) {
 
 
 
-void gradient(Eigen::VectorXf arg, Eigen::VectorXf target) {
-    int v = 0.01f;
+void gradient_descend(Eigen::VectorXf arg, Eigen::VectorXf target) {
+    float D = 0.01;
+    float v = 1;
 
 
-    copyDatabase("data/network.db", "data/gradient.db");
-
-    sqlite3* db;
-    int rc = sqlite3_open("data/network.db", &db);
-    if (rc != SQLITE_OK) {
-        sqlite3_close(db);
-        throw "Cannot open database";
-    }
-    
-    
     tuple<vector<Eigen::MatrixXf>, vector<Eigen::VectorXf>>
         all_WB = get_all_WB(),
         all_WB_;
@@ -268,10 +259,14 @@ void gradient(Eigen::VectorXf arg, Eigen::VectorXf target) {
 
 
     Eigen::VectorXf result = perceptron(arg);
-    float c_0 = cost(result, target), c, delta;
+    float c_0 = cost(result, target), c, res;
+
+    string col_name;
 
     int deep = all_W.size();
     int size_x, size_y;
+
+
 
     for (int id = 0; id < deep; id++) {
         w = all_W[id];
@@ -280,23 +275,44 @@ void gradient(Eigen::VectorXf arg, Eigen::VectorXf target) {
         size_x = w.cols();
         size_y = w.rows();
 
-        for (int x = 0; x < size_x; x++) {
-            for (int y = 0; y < size_y; y++) {
+        for (int y = 0; y < size_y; y++) {
+            printf("matrix: %i, row: %i/%i\n", id, y, size_y);
+
+            for (int x = 0; x < size_x; x++) {
                 all_W_ = all_W;
 
                 w_ = w;
-                w_(x, y) += v;
+                w_(y, x) += D;
 
                 all_W_[id] = w_;
                 all_WB_ = make_tuple(all_W_, all_B);
 
                 result = perceptron(arg, all_WB_);
                 c = cost(result, target);
-                delta = c - c_0;
-                delta /= v;
+                res = c - c_0;
+                res = res / D;
+                res = w_(y, x) + res;
 
-                update_table(db, id, y, x, delta);
+                //cout << "result:\n" << result << "\n\ntarget:\n" << target << "\n\ncost: " << c << "\ndelta: " << delta << "\n\n\n";
+
+                update_table("network", id, y, x, res);
             }
+
+            all_B_ = all_B;
+
+            b_ = b;
+            b_(y) += D;
+
+            all_B_[id] = b_;
+            all_WB_ = make_tuple(all_W, all_B_);
+
+            result = perceptron(arg, all_WB_);
+            c = cost(result, target);
+            res = c - c_0;
+            res /= D;
+            res = b_(y) + res;
+
+            update_table("network", id, y, -1, res);
         }
     }
 }

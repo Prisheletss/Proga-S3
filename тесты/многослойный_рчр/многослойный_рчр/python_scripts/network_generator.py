@@ -71,6 +71,7 @@ db.commit()
 
 
 for i in range(len(neurons)-1):
+    print(f"layer: {i}/{len(neurons)-1}")
     request = f"INSERT INTO all_matrices VALUES ({i}, {neurons[i]}, {neurons[i+1]})"
     c.execute(request)
     db.commit()

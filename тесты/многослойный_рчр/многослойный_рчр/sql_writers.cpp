@@ -59,32 +59,36 @@ bool copyDatabase(const std::string& srcPath, const std::string& dstPath) {
 
 
 
-void update_table(sqlite3* db, int matrix_id, int row_num, int col_num, float value) {
-    if (!db) throw std::invalid_argument("db is null");
+void update_table(string db_name, int matrix_id, int row_num, int col_num, float value) {
+    sqlite3* db;
+    db_name = "data/" + db_name + ".db";
+    int rc = sqlite3_open(db_name.c_str(), &db);
+    if (rc != SQLITE_OK) {
+        sqlite3_close(db);
+        throw "Cannot open database";
+    }
+
+    if (!db) throw invalid_argument("db is null");
 
     // UPDATE "<table>" SET "<column>" = ? WHERE "row_num" = ?;
-    const std::string sql =
-        "UPDATE m_" + to_string(matrix_id) +
-        " SET col_" + to_string(col_num) + " = ? " +
-        " WHERE row_num = ?;";
+    char sql[200];
+    char* err_msg = 0;
 
-    sqlite3_stmt* stmt = nullptr;
-    int rc = sqlite3_prepare_v2(db, sql.c_str(), -1, &stmt, nullptr);
-    if (rc != SQLITE_OK) {
-        throw std::runtime_error(std::string("sqlite3_prepare_v2: ") +
-            sqlite3_errmsg(db));
+    if (col_num >= 0) {
+        sprintf(sql, "UPDATE m_%i SET col_%i = %f WHERE row_num = %i;\n", matrix_id, col_num, value, row_num);
+    }
+    else {
+        sprintf(sql, "UPDATE m_%i SET b = %f WHERE row_num = %i;\n", matrix_id, value, row_num);
+    }
+    
+    rc = sqlite3_exec(db, sql, 0, 0, &err_msg);
+    if (rc != SQLITE_OK)
+    {
+        printf("SQL error: %s\n", err_msg);
+        sqlite3_free(err_msg);
+        sqlite3_close(db);
+        throw "Cannot run querry";
     }
 
-    // Привязываем параметры
-    sqlite3_bind_double(stmt, 1, value);
-    sqlite3_bind_int64(stmt, 2, row_num);
-
-    rc = sqlite3_step(stmt);
-    if (rc != SQLITE_DONE) {
-        std::string err = sqlite3_errmsg(db);
-        sqlite3_finalize(stmt);
-        throw std::runtime_error("sqlite3_step: " + err);
-    }
-
-    sqlite3_finalize(stmt);
+    sqlite3_close(db);
 }

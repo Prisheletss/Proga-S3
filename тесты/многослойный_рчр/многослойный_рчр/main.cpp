@@ -11,7 +11,7 @@
 
 void main()
 {
-    setlocale(LC_ALL, ".UTF8");
+    //setlocale(LC_ALL, ".UTF8");
     srand((unsigned)time(0));
     
     tuple<string, Eigen::VectorXf> line = get_random_word();
@@ -22,5 +22,5 @@ void main()
     tie(word, res) = line;
     x = word_to_vec(word);
 
-    gradient(x, res);
+    gradient_descend(x, res);
 }
