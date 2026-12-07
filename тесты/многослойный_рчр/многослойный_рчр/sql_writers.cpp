@@ -142,7 +142,7 @@ void save_all_WB(tuple<vector<Eigen::MatrixXf>, vector<Eigen::VectorXf>>* all_WB
         for (int y = 0; y < size_y; ++y) {
             // Веса: параметры 1..size_x
             for (int j = 0; j < size_x; ++j) {
-                sqlite3_bind_double(stmt, j + 1, get<0>(*all_WB)[id](y, j));
+                sqlite3_bind_double(stmt, j, get<0>(*all_WB)[id](y, j));
             }
             // Bias: параметр size_x + 1
             sqlite3_bind_double(stmt, size_x + 1, get<1>(*all_WB)[id](y));

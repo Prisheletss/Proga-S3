@@ -17,22 +17,24 @@ void main()
     tuple<string, Eigen::VectorXf> line;
     string word;
     Eigen::VectorXf target, x;
-    int iters = 0;
+    //int iters = 0;
     
     //while (true) {
     for (int i = 0; i < 100; i++) {
-        cout << "done: " << iters << " iterations\n";
-        iters++;
+        cout << "done: " << i << " iterations\r";
+        //iters++;
 
         line = get_random_word();
 
+        tuple<vector<Eigen::MatrixXf>, vector<Eigen::VectorXf>>
+            all_WB = get_all_WB();
         tie(word, target) = line;
         x = word_to_vec(word);
 
         Eigen::VectorXf result = perceptron(x);
         float c_0 = cost(result, target);
 
-        gradient_descend(x, target, c_0);
+        gradient_descend(x, target, c_0, &all_WB);
         save_history(result, target, c_0);
     }
 }

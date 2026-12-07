@@ -187,7 +187,7 @@ tuple<Eigen::MatrixXf, Eigen::VectorXf> get_WB(int index) {
     int size_y = all.rows();
 
     Eigen::MatrixXf w = all.block(0, 0, size_y, size_x);
-    Eigen::VectorXf b = all.col(size_x - 1);
+    Eigen::VectorXf b = all.col(size_x);
 
     tuple<Eigen::MatrixXf, Eigen::VectorXf>
         ans = make_tuple(w, b);

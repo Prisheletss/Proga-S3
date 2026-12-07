@@ -169,7 +169,7 @@ Eigen::VectorXf perceptron(Eigen::VectorXf input, int type, float T) {
 Eigen::VectorXf perceptron(Eigen::VectorXf input, tuple<vector<Eigen::MatrixXf>, vector<Eigen::VectorXf>>* all_WB) {
     Eigen::VectorXf ans = input;
 
-    int n = get_matrices_count();
+    int n = get<0>(*all_WB).size();
 
     for (int i = 0; i < n; i++) {
         perc_iter(&ans, i, &sigmoid, all_WB);
@@ -232,55 +232,57 @@ float cost(Eigen::VectorXf result, Eigen::VectorXf target) {
 
 
 
-void gradient_descend(Eigen::VectorXf arg, Eigen::VectorXf target, float c_0) {
+void gradient_descend(
+    Eigen::VectorXf arg, Eigen::VectorXf target, float c_0,
+    tuple<vector<Eigen::MatrixXf>, vector<Eigen::VectorXf>>* all_WB
+) {
     float D = 0.01;
     float v = 1;
 
 
     tuple<vector<Eigen::MatrixXf>, vector<Eigen::VectorXf>>
-        all_WB = get_all_WB(),
         gradient;
-    gradient = all_WB;
+    gradient = *all_WB;
 
 
     Eigen::VectorXf result;
     float res;
 
-    int deep = get<0>(all_WB).size();
+    int deep = get<0>(*all_WB).size();
     int size_x, size_y;
 
 
 
     for (int id = 0; id < deep; id++) {
-        size_x = get<0>(all_WB)[id].cols();
-        size_y = get<0>(all_WB)[id].rows();
+        size_x = get<0>(*all_WB)[id].cols();
+        size_y = get<0>(*all_WB)[id].rows();
 
         for (int y = 0; y < size_y; y++) {
             //printf("matrix: %i, row: %i/%i\n", id, y, size_y);
 
             for (int x = 0; x < size_x; x++) {
-                get<0>(all_WB)[id](y, x) += D;
+                get<0>(*all_WB)[id](y, x) += D;
 
-                result = perceptron(arg, &all_WB);
-                get<0>(all_WB)[id](y, x) -= D;
+                result = perceptron(arg, all_WB);
+                get<0>(*all_WB)[id](y, x) -= D;
 
                 res = cost(result, target);
                 res = res - c_0;
                 res = res / D;
 
-                get<0>(gradient)[id](y, x) += v*res;
+                get<0>(gradient)[id](y, x) -= v*res;
             }
 
-            get<1>(all_WB)[id](y) += D;
+            get<1>(*all_WB)[id](y) += D;
 
-            result = perceptron(arg, &all_WB);
-            get<1>(all_WB)[id](y) -= D;
+            result = perceptron(arg, all_WB);
+            get<1>(*all_WB)[id](y) -= D;
 
             res = cost(result, target);
             res = res - c_0;
             res /= D;
 
-            get<1>(gradient)[id](y) += v*res;;
+            get<1>(gradient)[id](y) -= v*res;;
         }
     }
 
