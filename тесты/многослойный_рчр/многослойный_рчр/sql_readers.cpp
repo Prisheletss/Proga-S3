@@ -234,7 +234,6 @@ tuple<string, Eigen::VectorXf> get_random_word() {
     }
 
     sqlite3_finalize(stmt);
-    sqlite3_close(db);
 
     return make_tuple(word, v);
 }

@@ -18,18 +18,13 @@ void main()
     string word;
     Eigen::VectorXf target, x;
     
-    for (int i = 0; i < 1; i++) {
-        cout << "done " << i << " itetrations\n";
-
+    while (true) {
         line = get_random_word();
 
         tie(word, target) = line;
         x = word_to_vec(word);
 
-        Eigen::VectorXf result = perceptron(x);
-        float c_0 = cost(result, target);
-
-        gradient_descend(x, target, c_0);
-        save_history(result, target, word);
+        gradient_descend(x, target);
+        save_history(x, target, word);
     }
 }
