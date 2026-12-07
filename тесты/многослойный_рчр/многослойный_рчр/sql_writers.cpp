@@ -97,7 +97,91 @@ void update_table(string db_name, int matrix_id, int row_num, int col_num, float
 
 
 
-void save_history(Eigen::VectorXf x, Eigen::VectorXf target, string word) {
+void save_all_WB(tuple<vector<Eigen::MatrixXf>, vector<Eigen::VectorXf>> all_WB) {
+    sqlite3* db = nullptr;
+    int rc = sqlite3_open("data/network.db", &db);
+    if (rc != SQLITE_OK) {
+        string err = db ? sqlite3_errmsg(db) : "unknown";
+        if (db) sqlite3_close(db);
+        throw runtime_error("save_all_WB: cannot open network.db: " + err);
+    }
+
+    // Одна транзакция на всё сохранение.
+    char* err_msg = nullptr;
+    rc = sqlite3_exec(db, "BEGIN TRANSACTION;", nullptr, nullptr, &err_msg);
+    if (rc != SQLITE_OK) {
+        string err = err_msg ? err_msg : "unknown";
+        sqlite3_free(err_msg);
+        sqlite3_close(db);
+        throw runtime_error("save_all_WB: BEGIN failed: " + err);
+    }
+
+    const int n = get<0>(all_WB).size();
+
+    for (int id = 0; id < n; ++id) {
+        const int size_y = get<0>(all_WB)[id].rows();
+        const int size_x = get<0>(all_WB)[id].cols();
+
+        // UPDATE m_<id> SET col_1=?, col_2=?, ..., col_<size_x>=?, b=? WHERE row_num=?;
+        string sql = "UPDATE m_" + to_string(id) + " SET ";
+        for (int j = 0; j < size_x; ++j) {
+            sql += "col_" + to_string(j) + "=?";
+            sql += (j < size_x-1) ? ", " : ", ";
+        }
+        sql += "b=? WHERE row_num=?;";
+
+        sqlite3_stmt* stmt = nullptr;
+        if (sqlite3_prepare_v2(db, sql.c_str(), -1, &stmt, nullptr) != SQLITE_OK) {
+            string err = sqlite3_errmsg(db);
+            sqlite3_exec(db, "ROLLBACK;", nullptr, nullptr, nullptr);
+            sqlite3_close(db);
+            throw runtime_error(
+                "save_all_WB: prepare for m_" + to_string(id) + " failed: " + err);
+        }
+
+        for (int y = 0; y < size_y; ++y) {
+            // Веса: параметры 1..size_x
+            for (int j = 0; j < size_x; ++j) {
+                sqlite3_bind_double(stmt, j + 1, get<0>(all_WB)[id](y, j));
+            }
+            // Bias: параметр size_x + 1
+            sqlite3_bind_double(stmt, size_x + 1, get<1>(all_WB)[id](y));
+            // row_num: параметр size_x + 2. В исходном update_table использовался y (0-based).
+            sqlite3_bind_int(stmt, size_x + 2, y);
+
+            if (sqlite3_step(stmt) != SQLITE_DONE) {
+                string err = sqlite3_errmsg(db);
+                sqlite3_finalize(stmt);
+                sqlite3_exec(db, "ROLLBACK;", nullptr, nullptr, nullptr);
+                sqlite3_close(db);
+                throw runtime_error(
+                    "save_all_WB: update m_" + to_string(id) +
+                    ", row " + to_string(y) + " failed: " + err);
+            }
+
+            sqlite3_reset(stmt);
+            sqlite3_clear_bindings(stmt);
+        }
+
+        sqlite3_finalize(stmt);
+    }
+
+    rc = sqlite3_exec(db, "COMMIT;", nullptr, nullptr, &err_msg);
+    if (rc != SQLITE_OK) {
+        string err = err_msg ? err_msg : "unknown";
+        sqlite3_free(err_msg);
+        sqlite3_close(db);
+        throw runtime_error("save_all_WB: COMMIT failed: " + err);
+    }
+
+    sqlite3_close(db);
+}
+
+
+
+
+
+void save_history(Eigen::VectorXf result, Eigen::VectorXf target, float c) {
     sqlite3* db;
     int rc = sqlite3_open("data/history.db", &db);
     if (rc != SQLITE_OK) {
@@ -118,9 +202,6 @@ void save_history(Eigen::VectorXf x, Eigen::VectorXf target, string word) {
 
     tuple<vector<Eigen::MatrixXf>, vector<Eigen::VectorXf>>
         all_WB = get_all_WB();
-
-    Eigen::VectorXf result = perceptron(x);
-    float c = cost(result, target);
 
     int predict, part, is_correct;
     predict = best_ans_index(result);

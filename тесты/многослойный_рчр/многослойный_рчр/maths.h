@@ -23,4 +23,4 @@ Eigen::VectorXf perceptron(Eigen::VectorXf input, int type, float T, tuple<vecto
 
 // studying process
 float cost(Eigen::VectorXf result, Eigen::VectorXf target);
-void gradient_descend(Eigen::VectorXf arg, Eigen::VectorXf target);
+void gradient_descend(Eigen::VectorXf arg, Eigen::VectorXf target, float c_0);
