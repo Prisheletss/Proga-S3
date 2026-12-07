@@ -18,7 +18,7 @@ void main()
     string word;
     Eigen::VectorXf target, x;
     
-    for (int i = 0; i < 2; i++) {
+    while (true) {
         line = get_random_word();
 
         tie(word, target) = line;
