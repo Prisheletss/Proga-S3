@@ -17,9 +17,12 @@ void main()
     tuple<string, Eigen::VectorXf> line;
     string word;
     Eigen::VectorXf target, x;
+    int iters = 0;
     
+    //while (true) {
     for (int i = 0; i < 100; i++) {
-        cout << "iterations: " << i << "\r";
+        cout << "done: " << iters << " iterations\n";
+        iters++;
 
         line = get_random_word();
 

@@ -15,11 +15,11 @@ Eigen::VectorXf softmax(Eigen::VectorXf vec, float T);
 
 // perceptron
 void perc_iter(Eigen::VectorXf* vec, int index, float (*op)(float));
-void perc_iter(Eigen::VectorXf* vec, int index, float (*op)(float), tuple<vector<Eigen::MatrixXf>, vector<Eigen::VectorXf>> all_WB);
+void perc_iter(Eigen::VectorXf* vec, int index, float (*op)(float), tuple<vector<Eigen::MatrixXf>, vector<Eigen::VectorXf>>* all_WB);
 Eigen::VectorXf perceptron(Eigen::VectorXf input);
 Eigen::VectorXf perceptron(Eigen::VectorXf input, int type, float T);
-Eigen::VectorXf perceptron(Eigen::VectorXf input, tuple<vector<Eigen::MatrixXf>, vector<Eigen::VectorXf>> all_WB);
-Eigen::VectorXf perceptron(Eigen::VectorXf input, int type, float T, tuple<vector<Eigen::MatrixXf>, vector<Eigen::VectorXf>> all_WB);
+Eigen::VectorXf perceptron(Eigen::VectorXf input, tuple<vector<Eigen::MatrixXf>, vector<Eigen::VectorXf>>* all_WB);
+Eigen::VectorXf perceptron(Eigen::VectorXf input, int type, float T, tuple<vector<Eigen::MatrixXf>, vector<Eigen::VectorXf>>* all_WB);
 
 // studying process
 float cost(Eigen::VectorXf result, Eigen::VectorXf target);

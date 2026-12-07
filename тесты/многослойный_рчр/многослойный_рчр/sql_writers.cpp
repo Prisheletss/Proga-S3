@@ -97,7 +97,7 @@ void update_table(string db_name, int matrix_id, int row_num, int col_num, float
 
 
 
-void save_all_WB(tuple<vector<Eigen::MatrixXf>, vector<Eigen::VectorXf>> all_WB) {
+void save_all_WB(tuple<vector<Eigen::MatrixXf>, vector<Eigen::VectorXf>>* all_WB) {
     sqlite3* db = nullptr;
     int rc = sqlite3_open("data/network.db", &db);
     if (rc != SQLITE_OK) {
@@ -116,11 +116,11 @@ void save_all_WB(tuple<vector<Eigen::MatrixXf>, vector<Eigen::VectorXf>> all_WB)
         throw runtime_error("save_all_WB: BEGIN failed: " + err);
     }
 
-    const int n = get<0>(all_WB).size();
+    const int n = get<0>(*all_WB).size();
 
     for (int id = 0; id < n; ++id) {
-        const int size_y = get<0>(all_WB)[id].rows();
-        const int size_x = get<0>(all_WB)[id].cols();
+        const int size_y = get<0>(*all_WB)[id].rows();
+        const int size_x = get<0>(*all_WB)[id].cols();
 
         // UPDATE m_<id> SET col_1=?, col_2=?, ..., col_<size_x>=?, b=? WHERE row_num=?;
         string sql = "UPDATE m_" + to_string(id) + " SET ";
@@ -142,10 +142,10 @@ void save_all_WB(tuple<vector<Eigen::MatrixXf>, vector<Eigen::VectorXf>> all_WB)
         for (int y = 0; y < size_y; ++y) {
             // Веса: параметры 1..size_x
             for (int j = 0; j < size_x; ++j) {
-                sqlite3_bind_double(stmt, j + 1, get<0>(all_WB)[id](y, j));
+                sqlite3_bind_double(stmt, j + 1, get<0>(*all_WB)[id](y, j));
             }
             // Bias: параметр size_x + 1
-            sqlite3_bind_double(stmt, size_x + 1, get<1>(all_WB)[id](y));
+            sqlite3_bind_double(stmt, size_x + 1, get<1>(*all_WB)[id](y));
             // row_num: параметр size_x + 2. В исходном update_table использовался y (0-based).
             sqlite3_bind_int(stmt, size_x + 2, y);
 
