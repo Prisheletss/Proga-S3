@@ -27,7 +27,7 @@ c.execute(
 "   b_2_1 float,"
 "   b_2_28 float,"
 "   b_3_1 float,"
-"   b_3_74 float,"
+"   b_3_6 float,"
 "   cost float,"
 "   is_correct int"
 ");"

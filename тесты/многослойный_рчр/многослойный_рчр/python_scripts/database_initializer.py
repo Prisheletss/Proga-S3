@@ -18,7 +18,8 @@ def word_to_vec(word):
 
 
 
-db = sqlite3.connect("../data/training_data.db")
+#db = sqlite3.connect("../data/training_data.db")
+db = sqlite3.connect("../data/uncnown_data.db")
 
 c = db.cursor()
 
@@ -72,7 +73,7 @@ count = 0
 
 for filename in files:
     print(filename)
-    file = open(f"../data/training data/{filename}.txt", 'r', -1, "utf-8")
+    file = open(f"../data/uncnown_data/{filename}.txt", 'r', -1, "utf-8")
     command = f"""
     INSERT INTO training_data (
         id, 
@@ -104,6 +105,53 @@ for filename in files:
     command += ';'
     c.execute(command)
     db.commit()
+
+
+
+
+
+
+
+
+print("НЕТ")
+file = open(f"../data/uncnown_data/НЕТ.txt", 'r', -1, "utf-8")
+command = f"""
+INSERT INTO training_data (
+    id, 
+    x_0, x_1, x_2, x_3, x_4, 
+    x_5, x_6, x_7, x_8, x_9,
+    x_10, x_11, x_12, x_13, x_14, 
+    x_15, x_16, x_17, x_18, x_19
+) VALUES
+"""
+t = 0
+
+for word in file:
+    if t != 0:
+        command += ", "
+    if '\n' in word:
+        word = word[0:-1]
+
+    command += f"({t}"
+
+    embedding = word_to_vec(word)
+    for i in embedding:
+        command += f", {i}"
+
+    command += ")"
+    t += 1
+
+count += t
+command += ';'
+c.execute(command)
+db.commit()
+
+
+
+
+
+
+
 
 db.close()
 

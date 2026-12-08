@@ -2,6 +2,7 @@
 # include "includes.h"
 # include "sql_readers.h"
 # include "sql_writers.h"
+# include "functions.h"
 # include "parsers.h"
 
 
@@ -225,7 +226,7 @@ float cost(Eigen::VectorXf result, Eigen::VectorXf target) {
     int n = result.size();
 
     for (int i = 0; i < n; i++) {
-        d = result[i] - target[i];
+        d = result(i) - target(i);
         d = d * d;
         ans += d;
     }

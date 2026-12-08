@@ -89,7 +89,7 @@ for i in range(len(neurons)-1):
     for j in range(neurons[i+1]):
         request += f"({j}, "
         for k in range(neurons[i]+1):
-            request += f"{random() - 0.5}"
+            request += f"{2*random() - 1}"
             request += ',' if (k < neurons[i]) else ')'
         request += ", " if (j < neurons[i+1]-1) else ';'
 

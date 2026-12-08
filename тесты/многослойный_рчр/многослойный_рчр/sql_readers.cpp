@@ -1,6 +1,7 @@
 # pragma once
 # include "includes.h"
 # include "sql_writers.h"
+# include "functions.h"
 # include "parsers.h"
 # include "maths.h"
 
@@ -221,6 +222,7 @@ tuple<Eigen::VectorXf, Eigen::VectorXf> random_training_sample() {
 
     // 2) Случайный id от 0 до n.
     const int rid = rand() % (n + 1);
+    //cout << "'random' id: " << rid << endl;
 
     // 3) Достаём строку по id.
     if (sqlite3_prepare_v2(db, "SELECT * FROM training_data WHERE id = ?1;",
@@ -252,4 +254,65 @@ tuple<Eigen::VectorXf, Eigen::VectorXf> random_training_sample() {
     sqlite3_close(db);
 
     return make_tuple(x, y);
+}
+
+
+
+
+
+tuple<vector<Eigen::VectorXf>, vector<Eigen::VectorXf>> all_training_samples(int in_dataset) {
+    sqlite3* db = nullptr;
+
+    if (in_dataset == 1) {
+        if (sqlite3_open("data/training_data.db", &db) != SQLITE_OK)
+            throw runtime_error("cannot open data/training_data.db");
+    }
+    else {
+        if (sqlite3_open("data/uncnown_data.db", &db) != SQLITE_OK)
+            throw runtime_error("cannot open data/uncnown_data.db");
+    }
+
+    sqlite3_stmt* stmt = nullptr;
+    if (sqlite3_prepare_v2(db, "SELECT * FROM training_data ORDER BY RANDOM();",
+        -1, &stmt, nullptr) != SQLITE_OK) {
+        const string err = sqlite3_errmsg(db);
+        sqlite3_close(db);
+        throw runtime_error(err);
+    }
+
+    vector<Eigen::VectorXf> X;
+    vector<Eigen::VectorXf> Y;
+
+    const int n_x = 20;
+    int rc;
+    while ((rc = sqlite3_step(stmt)) == SQLITE_ROW) {
+        const int ncols = sqlite3_column_count(stmt);
+        const int n_pos = ncols - 1 - n_x;   // ожидаем 9
+
+        Eigen::VectorXf x(n_x);
+        Eigen::VectorXf y(n_pos);
+
+        for (int i = 0; i < n_x; ++i)
+            x(i) = static_cast<float>(sqlite3_column_double(stmt, 1 + i));
+        for (int i = 0; i < n_pos; ++i)
+            y(i) = static_cast<float>(sqlite3_column_double(stmt, 1 + n_x + i));
+
+        X.push_back(move(x));
+        Y.push_back(move(y));
+    }
+
+    if (rc != SQLITE_DONE) {
+        const string err = sqlite3_errmsg(db);
+        sqlite3_finalize(stmt);
+        sqlite3_close(db);
+        throw runtime_error(err);
+    }
+
+    sqlite3_finalize(stmt);
+    sqlite3_close(db);
+
+    if (X.empty())
+        throw runtime_error("training_data is empty");
+
+    return make_tuple(move(X), move(Y));
 }
