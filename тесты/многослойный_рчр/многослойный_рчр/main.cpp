@@ -1,7 +1,6 @@
 ﻿# include "includes.h"
 # include "sql_readers.h"
 # include "sql_writers.h"
-# include "functions.h"
 # include "parsers.h"
 # include "maths.h"
 
@@ -9,28 +8,25 @@
 
 
 
-void main()
-{
+void main() {
     //setlocale(LC_ALL, ".UTF8");
     srand((unsigned)time(0));
 
     tuple<vector<Eigen::MatrixXf>, vector<Eigen::VectorXf>>
         all_WB;
-    tuple<string, Eigen::VectorXf> line;
-    string word;
+    tuple<Eigen::VectorXf, Eigen::VectorXf> sample;
     Eigen::VectorXf target, x;
-    int iters = 0;
+    //int iters = 0;
     
-    while (true) {
-    //for (int i = 0; i < 100; i++) {
+    //while (true) {
+    for (int iters = 0; iters < 1024;) {
         cout << "done: " << iters << " iterations\r";
         iters++;
 
-        line = get_random_word();
+        sample = random_training_sample();
 
         all_WB = get_all_WB();
-        tie(word, target) = line;
-        x = word_to_vec(word);
+        tie(x, target) = sample;
 
         Eigen::VectorXf result = perceptron(x);
         float c_0 = cost(result, target);

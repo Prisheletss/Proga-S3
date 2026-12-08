@@ -1,7 +1,6 @@
 # pragma once
 # include "includes.h"
 # include "sql_readers.h"
-# include "functions.h"
 # include "parsers.h"
 # include "maths.h"
 
