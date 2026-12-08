@@ -172,12 +172,12 @@ void save_history(Eigen::VectorXf result, Eigen::VectorXf target, float c) {
 
     
     sprintf(sql, "INSERT INTO history VALUES (%f, %f, %f, %f, %f, %f, %f, %f, %f, %f, %f, %f, %f, %i);\n",
-        get<0>(all_WB)[0](0, 0), get<0>(all_WB)[0](6, 13),
-        get<0>(all_WB)[1](0, 0), get<0>(all_WB)[1](26, 18),
-        get<0>(all_WB)[2](0, 0), get<0>(all_WB)[2](6, 74),
-        get<1>(all_WB)[0](0), get<1>(all_WB)[0](12),
-        get<1>(all_WB)[1](0), get<1>(all_WB)[1](28),
-        get<1>(all_WB)[2](0), get<1>(all_WB)[2](6),
+        get<0>(all_WB)[0](0, 0), get<0>(all_WB)[0](15, 19),
+        get<0>(all_WB)[1](0, 0), get<0>(all_WB)[1](12, 15),
+        get<0>(all_WB)[2](0, 0), get<0>(all_WB)[2](8, 12),
+        get<1>(all_WB)[0](0), get<1>(all_WB)[0](15),
+        get<1>(all_WB)[1](0), get<1>(all_WB)[1](12),
+        get<1>(all_WB)[2](0), get<1>(all_WB)[2](8),
         c, is_correct
     );
 
