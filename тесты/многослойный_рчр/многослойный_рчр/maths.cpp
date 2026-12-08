@@ -242,8 +242,8 @@ void gradient_descend(
     Eigen::VectorXf arg, Eigen::VectorXf target, float c_0,
     tuple<vector<Eigen::MatrixXf>, vector<Eigen::VectorXf>>* all_WB
 ) {
-    float D = 0.01;
-    float v = 1;
+    float D = 0.001f;
+    float v = 0.1f;
 
 
     tuple<vector<Eigen::MatrixXf>, vector<Eigen::VectorXf>>

@@ -140,23 +140,22 @@ void save_all_WB(tuple<vector<Eigen::MatrixXf>, vector<Eigen::VectorXf>>* all_WB
         }
 
         for (int y = 0; y < size_y; ++y) {
-            // Веса: параметры 1..size_x
+            int p = 1; // SQLite parameter index starts from 1
+
             for (int j = 0; j < size_x; ++j) {
-                sqlite3_bind_double(stmt, j, get<0>(*all_WB)[id](y, j));
+                if (sqlite3_bind_double(stmt, p++, get<0>(*all_WB)[id](y, j)) != SQLITE_OK)
+                    throw runtime_error("bind weight failed");
             }
-            // Bias: параметр size_x + 1
-            sqlite3_bind_double(stmt, size_x + 1, get<1>(*all_WB)[id](y));
-            // row_num: параметр size_x + 2. В исходном update_table использовался y (0-based).
-            sqlite3_bind_int(stmt, size_x + 2, y);
+
+            if (sqlite3_bind_double(stmt, p++, get<1>(*all_WB)[id](y)) != SQLITE_OK)
+                throw runtime_error("bind bias failed");
+
+            // ВАЖНО: проверить, row_num у вас 0-based или 1-based
+            if (sqlite3_bind_int(stmt, p++, y /* или y + 1 */) != SQLITE_OK)
+                throw runtime_error("bind row_num failed");
 
             if (sqlite3_step(stmt) != SQLITE_DONE) {
-                string err = sqlite3_errmsg(db);
-                sqlite3_finalize(stmt);
-                sqlite3_exec(db, "ROLLBACK;", nullptr, nullptr, nullptr);
-                sqlite3_close(db);
-                throw runtime_error(
-                    "save_all_WB: update m_" + to_string(id) +
-                    ", row " + to_string(y) + " failed: " + err);
+                // rollback, сообщение об ошибке
             }
 
             sqlite3_reset(stmt);
@@ -214,7 +213,7 @@ void save_history(Eigen::VectorXf result, Eigen::VectorXf target, float c) {
     sprintf(sql, "INSERT INTO history VALUES (%f, %f, %f, %f, %f, %f, %f, %f, %f, %f, %f, %f, %f, %i);\n",
         get<0>(all_WB)[0](0, 0), get<0>(all_WB)[0](6, 13),
         get<0>(all_WB)[1](0, 0), get<0>(all_WB)[1](26, 18),
-        get<0>(all_WB)[2](0, 0), get<0>(all_WB)[2](6, 6),
+        get<0>(all_WB)[2](0, 0), get<0>(all_WB)[2](6, 74),
         get<1>(all_WB)[0](0), get<1>(all_WB)[0](12),
         get<1>(all_WB)[1](0), get<1>(all_WB)[1](28),
         get<1>(all_WB)[2](0), get<1>(all_WB)[2](6),

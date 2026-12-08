@@ -22,7 +22,7 @@ void main()
     //int iters = 0;
     
     //while (true) {
-    for (int iters = 0; iters < 250; iters++) {
+    for (int iters = 0; iters < 100; iters++) {
         cout << "done: " << iters << " iterations\r";
         //iters++;
 

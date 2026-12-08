@@ -72,7 +72,7 @@ Eigen::MatrixXf read_matrix(sqlite3* db, int size_x, int size_y, string name) {
     // Сортируем по row_num, а не по rowid — это единственный надёжный
     // способ восстановить исходный порядок строк.
     const string sqlData =
-        "SELECT * FROM " + name + ";";
+        "SELECT * FROM " + name + " ORDER BY row_num;";
 
     sqlite3_stmt* stmt = nullptr;
 
