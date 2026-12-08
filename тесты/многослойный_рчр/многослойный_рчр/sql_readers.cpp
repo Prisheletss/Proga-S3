@@ -1,7 +1,6 @@
 # pragma once
 # include "includes.h"
 # include "sql_writers.h"
-# include "functions.h"
 # include "parsers.h"
 # include "maths.h"
 
@@ -193,50 +192,6 @@ tuple<Eigen::MatrixXf, Eigen::VectorXf> get_WB(int index) {
         ans = make_tuple(w, b);
 
     return ans;
-}
-
-
-
-
-
-// Предполагается, что таблица называется "words".
-// Возвращает пару: {слово, вектор из 9 чисел}.
-tuple<string, Eigen::VectorXf> get_random_word() {
-    sqlite3* db;
-    int rc = sqlite3_open("data/training_data.db", &db);
-    if (rc != SQLITE_OK) {
-        sqlite3_close(db);
-        throw "Cannot open database";
-    }
-
-    const char* sql = "SELECT * FROM training_data ORDER BY RANDOM() LIMIT 1;";
-
-    sqlite3_stmt* stmt = nullptr;
-    if (sqlite3_prepare_v2(db, sql, -1, &stmt, nullptr) != SQLITE_OK) {
-        throw runtime_error(string("sqlite prepare: ") + sqlite3_errmsg(db));
-    }
-
-    rc = sqlite3_step(stmt);
-    if (rc != SQLITE_ROW) {
-        string err = sqlite3_errmsg(db);
-        sqlite3_finalize(stmt);
-        throw runtime_error("sqlite step: " + err);
-    }
-
-    // Колонка 0 — слово
-    const unsigned char* txt = sqlite3_column_text(stmt, 0);
-    string word = txt ? reinterpret_cast<const char*>(txt) : string();
-
-    // Колонки 1..9 — девять чисел
-    Eigen::VectorXf v(9);
-    for (int i = 0; i < 9; ++i) {
-        v(i) = static_cast<float>(sqlite3_column_double(stmt, i + 1));
-    }
-
-    sqlite3_finalize(stmt);
-    sqlite3_close(db);
-
-    return make_tuple(word, v);
 }
 
 

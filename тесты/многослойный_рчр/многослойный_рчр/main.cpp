@@ -1,7 +1,6 @@
 ﻿# include "includes.h"
 # include "sql_readers.h"
 # include "sql_writers.h"
-# include "functions.h"
 # include "parsers.h"
 # include "maths.h"
 
@@ -19,12 +18,12 @@ void main()
     tuple<Eigen::VectorXf, Eigen::VectorXf>
         sample;
     Eigen::VectorXf target, x;
-    //int iters = 0;
+    int iters = 0;
     
-    //while (true) {
-    for (int iters = 0; iters < 100; iters++) {
+    while (true) {
+    //for (int iters = 0; iters < 100; iters++) {
         cout << "done: " << iters << " iterations\r";
-        //iters++;
+        iters++;
 
         all_WB = get_all_WB();
         
