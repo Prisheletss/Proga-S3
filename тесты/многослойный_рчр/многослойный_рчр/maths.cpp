@@ -243,7 +243,7 @@ void gradient_descend(
     tuple<vector<Eigen::MatrixXf>, vector<Eigen::VectorXf>>* all_WB
 ) {
     float D = 0.001f;
-    float v = 0.1f;
+    float v = 0.01f;
 
 
     tuple<vector<Eigen::MatrixXf>, vector<Eigen::VectorXf>>
