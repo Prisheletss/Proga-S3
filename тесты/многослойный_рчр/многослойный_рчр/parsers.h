@@ -2,6 +2,7 @@
 # include "includes.h"
 # include "sql_readers.h"
 # include "sql_writers.h"
+# include "functions.h"
 # include "maths.h"
 
 tuple<vector<Eigen::MatrixXf>, vector<Eigen::VectorXf>> get_all_WB();

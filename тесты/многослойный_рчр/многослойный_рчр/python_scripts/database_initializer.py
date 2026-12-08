@@ -1,64 +1,5 @@
 import sqlite3
 
-
-letters = {
-    'а': 1,
-    'б': 2,
-    'в': 3,
-    'г': 4,
-    'д': 5,
-    'е': 6,
-    'ё': 7,
-    'ж': 8,
-    'з': 9,
-    'и': 10,
-    'й': 11,
-    'к': 12,
-    'л': 13,
-    'м': 14,
-    'н': 15,
-    'о': 16,
-    'п': 17,
-    'р': 18,
-    'с': 19,
-    'т': 20,
-    'у': 21,
-    'ф': 22,
-    'х': 23,
-    'ц': 24,
-    'ч': 25,
-    'ш': 26,
-    'щ': 27,
-    'ъ': 28,
-    'ы': 29,
-    'ь': 30,
-    'э': 31,
-    'ю': 32,
-    'я': 33,
-    ' ': 0
-}
-
-def let_to_num(let):
-    global letters
-
-    num = letters[let]
-    num /= 33
-
-    return num
-
-
-
-def word_to_vec(word):
-    word = word + (20 - len(word))*' '
-
-    vec = list(map(let_to_num, str.lower(word)))
-
-    #print(vec)
-    return vec
-
-
-
-
 db = sqlite3.connect("../data/training_data.db")
 
 c = db.cursor()
@@ -80,10 +21,7 @@ c.execute("DROP TABLE IF EXISTS training_data")
 
 c.execute("""CREATE TABLE training_data (
     id int,
-    x_0 float, x_1 float, x_2 float, x_3 float, x_4 float,
-    x_5 float, x_6 float, x_7 float, x_8 float, x_9 float,
-    x_10 float, x_11 float, x_12 float, x_13 float, x_14 float,
-    x_15 float, x_16 float, x_17 float, x_18 float, x_19 float,
+    word varchar(20),
     noun int(1) DEFAULT 0,
     adjective int(1) DEFAULT 0,
     numeral int(1) DEFAULT 0,
@@ -109,45 +47,22 @@ files = {
     "союз": "conjunction"
 }
 
-count = 0
-
 for filename in files:
     print(filename)
     file = open(f"../data/training data/{filename}.txt", 'r', -1, "utf-8")
-
-    command = f"""
-    INSERT INTO training_data (
-        id, 
-        x_0, x_1, x_2, x_3, x_4, x_5, x_6, x_7, x_8, x_9,
-        x_10, x_11, x_12, x_13, x_14, x_15, x_16, x_17, x_18, x_19,
-        {files[filename]}
-    ) VALUES
-    """
-
+    command = "INSERT INTO training_data (id, word, " + f"{files[filename]}) VALUES"
     t = 0
 
-    for word in file:
+    for line in file:
         if t != 0:
             command += ", "
-        if '\n' in word:
-            word = word[0:-1]
-
-        vec = word_to_vec(word)
-        command += f"({t}, "
-
-        for x in vec:
-            command += f"{x}, "
-
-        command += f"1)"
-
+        if '\n' in line:
+            line = line[0:-1]
+        command += f"({t}, '{line}', 1)"
         t += 1
-
-    count += t
 
     command += ';'
     c.execute(command)
     db.commit()
-
-print(f"at all: {count} words")
 
 db.close()

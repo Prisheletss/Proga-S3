@@ -124,6 +124,7 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="functions.cpp" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="maths.cpp" />
     <ClCompile Include="parsers.cpp" />
@@ -132,6 +133,7 @@
     <ClCompile Include="sql_writers.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="functions.h" />
     <ClInclude Include="includes.h" />
     <ClInclude Include="maths.h" />
     <ClInclude Include="parsers.h" />
