@@ -103,6 +103,10 @@
       <PreprocessorDefinitions>_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <AdditionalIncludeDirectories>D:\GitHub\Proga-S3\тесты\многослойный_рчр\многослойный_рчр\sqlite-src-3540100\src;D:\GitHub\Proga-S3\тесты\многослойный_рчр\многослойный_рчр\sqlite-src-3540100;D:\GitHub\Proga-S3\тесты\многослойный_рчр\многослойный_рчр\eigen-5.0.1;D:\GitHub\Proga-S3\тесты\многослойный_рчр\многослойный_рчр\eigen-5.0.1\Eigen;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <Optimization>Disabled</Optimization>
+      <FavorSizeOrSpeed>Speed</FavorSizeOrSpeed>
+      <WholeProgramOptimization>false</WholeProgramOptimization>
+      <DebugInformationFormat>ProgramDatabase</DebugInformationFormat>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>

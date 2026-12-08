@@ -175,6 +175,12 @@ Eigen::VectorXf perceptron(Eigen::VectorXf input, tuple<vector<Eigen::MatrixXf>,
         perc_iter(&ans, i, &sigmoid, all_WB);
     }
 
+    //perc_iter(&ans, 0, &id, all_WB);
+    //perc_iter(&ans, 1, &ReLU, all_WB);
+    //perc_iter(&ans, 2, &id, all_WB);
+
+    //ans = softmax(ans, 1);
+
     return ans;
 }
 

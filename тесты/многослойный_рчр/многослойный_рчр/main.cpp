@@ -16,21 +16,21 @@ void main()
 
     tuple<vector<Eigen::MatrixXf>, vector<Eigen::VectorXf>>
         all_WB;
-    tuple<string, Eigen::VectorXf> line;
-    string word;
+    tuple<Eigen::VectorXf, Eigen::VectorXf>
+        sample;
     Eigen::VectorXf target, x;
-    int iters = 0;
+    //int iters = 0;
     
-    while (true) {
-    //for (int i = 0; i < 100; i++) {
+    //while (true) {
+    for (int iters = 0; iters < 250; iters++) {
         cout << "done: " << iters << " iterations\r";
-        iters++;
-
-        line = get_random_word();
+        //iters++;
 
         all_WB = get_all_WB();
-        tie(word, target) = line;
-        x = word_to_vec(word);
+        
+        sample = random_training_sample();
+
+        tie(x, target) = sample;
 
         Eigen::VectorXf result = perceptron(x);
         float c_0 = cost(result, target);

@@ -210,6 +210,7 @@ void save_history(Eigen::VectorXf result, Eigen::VectorXf target, float c) {
     if (predict == part) { is_correct = 1; }
     else { is_correct = 0; }
 
+    
     sprintf(sql, "INSERT INTO history VALUES (%f, %f, %f, %f, %f, %f, %f, %f, %f, %f, %f, %f, %f, %i);\n",
         get<0>(all_WB)[0](0, 0), get<0>(all_WB)[0](6, 13),
         get<0>(all_WB)[1](0, 0), get<0>(all_WB)[1](26, 18),
@@ -219,6 +220,14 @@ void save_history(Eigen::VectorXf result, Eigen::VectorXf target, float c) {
         get<1>(all_WB)[2](0), get<1>(all_WB)[2](6),
         c, is_correct
     );
+
+    /*
+    sprintf(sql, "INSERT INTO history VALUES (%f, %f, %f, %f, %f, %i);\n",
+        get<0>(all_WB)[0](0, 0), get<0>(all_WB)[0](6, 6),
+        get<1>(all_WB)[0](0), get<1>(all_WB)[0](6),
+        c, is_correct
+    );
+    */
 
     rc = sqlite3_exec(db, sql, 0, 0, &err_msg);
     if (rc != SQLITE_OK)

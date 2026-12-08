@@ -23,14 +23,28 @@ c.execute(
 "   w_3_11 float,"
 "   w_3_6_6 float,"
 "   b_1_1 float,"
-"   b_1_12,"
-"   b_2_1,"
-"   b_2_28,"
-"   b_3_1,"
-"   b_3_6,"
+"   b_1_12 float,"
+"   b_2_1 float,"
+"   b_2_28 float,"
+"   b_3_1 float,"
+"   b_3_6 float,"
 "   cost float,"
 "   is_correct int"
 ");"
 )
+
+
+"""
+c.execute(
+"CREATE TABLE history ("
+"   w_1_11 float,"
+"   w_1_7_14 float,"
+"   b_1_1 float,"
+"   b_1_12 float,"
+"   cost float,"
+"   is_correct int"
+");"
+)
+"""
 
 db.commit()

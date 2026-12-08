@@ -83,7 +83,7 @@ Eigen::MatrixXf read_matrix(sqlite3* db, int size_x, int size_y, string name) {
     if (sqlite3_column_count(stmt) != size_x + 1) {
         const int got = sqlite3_column_count(stmt);
         sqlite3_finalize(stmt);
-        throw std::runtime_error(
+        throw runtime_error(
             "column count mismatch in " + name +
             ": expected " + to_string(size_x + 1) +
             ", got " + to_string(got));
@@ -154,7 +154,7 @@ Eigen::MatrixXf load_matrix(sqlite3* db, int id, string typical_name)
     }
     else {
         sqlite3_finalize(stmt);
-        throw std::runtime_error("id " + to_string(id) + " not found in all_matrices");
+        throw runtime_error("id " + to_string(id) + " not found in all_matrices");
     }
 
     sqlite3_finalize(stmt);
@@ -237,4 +237,64 @@ tuple<string, Eigen::VectorXf> get_random_word() {
     sqlite3_close(db);
 
     return make_tuple(word, v);
+}
+
+
+
+tuple<Eigen::VectorXf, Eigen::VectorXf> random_training_sample() {
+    sqlite3* db = nullptr;
+    if (sqlite3_open("data/training_data.db", &db) != SQLITE_OK)
+        throw runtime_error("cannot open data/training_data.db");
+
+    // 1) Верхняя граница id.
+    sqlite3_stmt* stmt = nullptr;
+    if (sqlite3_prepare_v2(db, "SELECT MAX(id) FROM training_data;",
+        -1, &stmt, nullptr) != SQLITE_OK) {
+        const string err = sqlite3_errmsg(db);
+        sqlite3_close(db);
+        throw runtime_error(err);
+    }
+    int n = -1;
+    if (sqlite3_step(stmt) == SQLITE_ROW)
+        n = sqlite3_column_int(stmt, 0);
+    sqlite3_finalize(stmt);
+
+    if (n <= 0) {
+        sqlite3_close(db);
+        throw runtime_error("training_data is empty");
+    }
+
+    // 2) Случайный id от 0 до n.
+    const int rid = rand() % (n + 1);
+
+    // 3) Достаём строку по id.
+    if (sqlite3_prepare_v2(db, "SELECT * FROM training_data WHERE id = ?1;",
+        -1, &stmt, nullptr) != SQLITE_OK) {
+        const string err = sqlite3_errmsg(db);
+        sqlite3_close(db);
+        throw runtime_error(err);
+    }
+    sqlite3_bind_int(stmt, 1, rid);
+
+    if (sqlite3_step(stmt) != SQLITE_ROW) {
+        sqlite3_finalize(stmt);
+        sqlite3_close(db);
+        throw runtime_error("no row with id=" + to_string(rid));
+    }
+
+    const int ncols = sqlite3_column_count(stmt);
+    const int n_x = 20;
+    const int n_pos = ncols - 1 - n_x;   // ожидаем 9
+
+    Eigen::VectorXf x(n_x);
+    Eigen::VectorXf y(n_pos);
+    for (int i = 0; i < n_x; ++i)
+        x(i) = static_cast<float>(sqlite3_column_double(stmt, 1 + i));
+    for (int i = 0; i < n_pos; ++i)
+        y(i) = static_cast<float>(sqlite3_column_double(stmt, 1 + n_x + i));
+
+    sqlite3_finalize(stmt);
+    sqlite3_close(db);
+
+    return make_tuple(x, y);
 }
