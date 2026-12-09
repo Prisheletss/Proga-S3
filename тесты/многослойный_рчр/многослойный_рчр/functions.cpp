@@ -144,3 +144,19 @@ void tester(int in_dataset) {
 
     cout << correctness << endl << endl;
 }
+
+
+
+
+
+void study_and_test() {
+    cout << "before studying: " << endl;
+    tester(1);
+    tester(0);
+
+    study_once_all();
+
+    cout << endl << endl << "after studying" << endl;
+    tester(1);
+    tester(0);
+}

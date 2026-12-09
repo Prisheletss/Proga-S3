@@ -14,13 +14,19 @@ void main()
     //setlocale(LC_ALL, ".UTF8");
     srand((unsigned)time(0));
 
-    cout << "before studying: " << endl;
+    /*
+    while (true) {
+        study_and_test();
+        cout << "\n\n\n\n";
+    }
+    */
+
     tester(1);
     tester(0);
 
-    study_once_all();
-
-    cout << endl << endl << "after studying" << endl;
-    tester(1);
-    tester(0);
+    while (true) {
+        int t;
+        cout << "end";
+        cin >> t;
+    }
 }

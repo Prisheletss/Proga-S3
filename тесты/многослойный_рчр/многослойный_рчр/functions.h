@@ -9,3 +9,4 @@ void study_limited(int limit);
 void study_forever();
 void study_once_all();
 void tester(int in_dataset);
+void study_and_test();
