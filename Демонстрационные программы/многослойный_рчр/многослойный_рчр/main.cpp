@@ -14,17 +14,8 @@ void main()
     //setlocale(LC_ALL, ".UTF8");
     srand((unsigned)time(0));
 
-    tuple<string, Eigen::VectorXf> line;
-    string word;
-    Eigen::VectorXf target, x;
-    
     while (true) {
-        line = get_random_word();
-
-        tie(word, target) = line;
-        x = word_to_vec(word);
-
-        gradient_descend(x, target);
-        save_history(x, target, word);
+        study_and_test();
+        cout << "\n\n\n\n";
     }
 }

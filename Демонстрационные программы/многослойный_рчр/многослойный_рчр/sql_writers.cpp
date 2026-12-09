@@ -1,7 +1,6 @@
 # pragma once
 # include "includes.h"
 # include "sql_readers.h"
-# include "sql_writers.h"
 # include "functions.h"
 # include "parsers.h"
 # include "maths.h"
@@ -59,35 +58,80 @@ bool copyDatabase(const std::string& srcPath, const std::string& dstPath) {
 
 
 
-void update_table(string db_name, int matrix_id, int row_num, int col_num, float value) {
-    sqlite3* db;
-    db_name = "data/" + db_name + ".db";
-    int rc = sqlite3_open(db_name.c_str(), &db);
+void save_all_WB(tuple<vector<Eigen::MatrixXf>, vector<Eigen::VectorXf>>* all_WB) {
+    sqlite3* db = nullptr;
+    int rc = sqlite3_open("data/network.db", &db);
     if (rc != SQLITE_OK) {
-        sqlite3_close(db);
-        throw "Cannot open database";
+        string err = db ? sqlite3_errmsg(db) : "unknown";
+        if (db) sqlite3_close(db);
+        throw runtime_error("save_all_WB: cannot open network.db: " + err);
     }
 
-    if (!db) throw invalid_argument("db is null");
-
-    // UPDATE "<table>" SET "<column>" = ? WHERE "row_num" = ?;
-    char sql[200];
-    char* err_msg = 0;
-
-    if (col_num >= 0) {
-        sprintf(sql, "UPDATE m_%i SET col_%i = %f WHERE row_num = %i;\n", matrix_id, col_num, value, row_num);
-    }
-    else {
-        sprintf(sql, "UPDATE m_%i SET b = %f WHERE row_num = %i;\n", matrix_id, value, row_num);
-    }
-    
-    rc = sqlite3_exec(db, sql, 0, 0, &err_msg);
-    if (rc != SQLITE_OK)
-    {
-        printf("SQL error: %s\n", err_msg);
+    // Одна транзакция на всё сохранение.
+    char* err_msg = nullptr;
+    rc = sqlite3_exec(db, "BEGIN TRANSACTION;", nullptr, nullptr, &err_msg);
+    if (rc != SQLITE_OK) {
+        string err = err_msg ? err_msg : "unknown";
         sqlite3_free(err_msg);
         sqlite3_close(db);
-        throw "Cannot run querry";
+        throw runtime_error("save_all_WB: BEGIN failed: " + err);
+    }
+
+    const int n = get<0>(*all_WB).size();
+
+    for (int id = 0; id < n; ++id) {
+        const int size_y = get<0>(*all_WB)[id].rows();
+        const int size_x = get<0>(*all_WB)[id].cols();
+
+        // UPDATE m_<id> SET col_1=?, col_2=?, ..., col_<size_x>=?, b=? WHERE row_num=?;
+        string sql = "UPDATE m_" + to_string(id) + " SET ";
+        for (int j = 0; j < size_x; ++j) {
+            sql += "col_" + to_string(j) + "=?";
+            sql += (j < size_x-1) ? ", " : ", ";
+        }
+        sql += "b=? WHERE row_num=?;";
+
+        sqlite3_stmt* stmt = nullptr;
+        if (sqlite3_prepare_v2(db, sql.c_str(), -1, &stmt, nullptr) != SQLITE_OK) {
+            string err = sqlite3_errmsg(db);
+            sqlite3_exec(db, "ROLLBACK;", nullptr, nullptr, nullptr);
+            sqlite3_close(db);
+            throw runtime_error(
+                "save_all_WB: prepare for m_" + to_string(id) + " failed: " + err);
+        }
+
+        for (int y = 0; y < size_y; ++y) {
+            int p = 1; // SQLite parameter index starts from 1
+
+            for (int j = 0; j < size_x; ++j) {
+                if (sqlite3_bind_double(stmt, p++, get<0>(*all_WB)[id](y, j)) != SQLITE_OK)
+                    throw runtime_error("bind weight failed");
+            }
+
+            if (sqlite3_bind_double(stmt, p++, get<1>(*all_WB)[id](y)) != SQLITE_OK)
+                throw runtime_error("bind bias failed");
+
+            // ВАЖНО: проверить, row_num у вас 0-based или 1-based
+            if (sqlite3_bind_int(stmt, p++, y /* или y + 1 */) != SQLITE_OK)
+                throw runtime_error("bind row_num failed");
+
+            if (sqlite3_step(stmt) != SQLITE_DONE) {
+                // rollback, сообщение об ошибке
+            }
+
+            sqlite3_reset(stmt);
+            sqlite3_clear_bindings(stmt);
+        }
+
+        sqlite3_finalize(stmt);
+    }
+
+    rc = sqlite3_exec(db, "COMMIT;", nullptr, nullptr, &err_msg);
+    if (rc != SQLITE_OK) {
+        string err = err_msg ? err_msg : "unknown";
+        sqlite3_free(err_msg);
+        sqlite3_close(db);
+        throw runtime_error("save_all_WB: COMMIT failed: " + err);
     }
 
     sqlite3_close(db);
@@ -97,7 +141,7 @@ void update_table(string db_name, int matrix_id, int row_num, int col_num, float
 
 
 
-void save_history(Eigen::VectorXf x, Eigen::VectorXf target, string word) {
+void save_history(Eigen::VectorXf result, Eigen::VectorXf target, float c) {
     sqlite3* db;
     int rc = sqlite3_open("data/history.db", &db);
     if (rc != SQLITE_OK) {
@@ -119,9 +163,6 @@ void save_history(Eigen::VectorXf x, Eigen::VectorXf target, string word) {
     tuple<vector<Eigen::MatrixXf>, vector<Eigen::VectorXf>>
         all_WB = get_all_WB();
 
-    Eigen::VectorXf result = perceptron(x);
-    float c = cost(result, target);
-
     int predict, part, is_correct;
     predict = best_ans_index(result);
     part = best_ans_index(target);
@@ -129,15 +170,24 @@ void save_history(Eigen::VectorXf x, Eigen::VectorXf target, string word) {
     if (predict == part) { is_correct = 1; }
     else { is_correct = 0; }
 
+    
     sprintf(sql, "INSERT INTO history VALUES (%f, %f, %f, %f, %f, %f, %f, %f, %f, %f, %f, %f, %f, %i);\n",
-        get<0>(all_WB)[0](0, 0), get<0>(all_WB)[0](6, 13),
-        get<0>(all_WB)[1](0, 0), get<0>(all_WB)[1](26, 18),
-        get<0>(all_WB)[2](0, 0), get<0>(all_WB)[2](6, 6),
-        get<1>(all_WB)[0](0), get<1>(all_WB)[0](12),
-        get<1>(all_WB)[1](0), get<1>(all_WB)[1](28),
-        get<1>(all_WB)[2](0), get<1>(all_WB)[2](6),
+        get<0>(all_WB)[0](0, 0), get<0>(all_WB)[0](15, 19),
+        get<0>(all_WB)[1](0, 0), get<0>(all_WB)[1](12, 15),
+        get<0>(all_WB)[2](0, 0), get<0>(all_WB)[2](8, 12),
+        get<1>(all_WB)[0](0), get<1>(all_WB)[0](15),
+        get<1>(all_WB)[1](0), get<1>(all_WB)[1](12),
+        get<1>(all_WB)[2](0), get<1>(all_WB)[2](8),
         c, is_correct
     );
+
+    /*
+    sprintf(sql, "INSERT INTO history VALUES (%f, %f, %f, %f, %f, %i);\n",
+        get<0>(all_WB)[0](0, 0), get<0>(all_WB)[0](6, 6),
+        get<1>(all_WB)[0](0), get<1>(all_WB)[0](6),
+        c, is_correct
+    );
+    */
 
     rc = sqlite3_exec(db, sql, 0, 0, &err_msg);
     if (rc != SQLITE_OK)

@@ -72,7 +72,7 @@ Eigen::MatrixXf read_matrix(sqlite3* db, int size_x, int size_y, string name) {
     // Сортируем по row_num, а не по rowid — это единственный надёжный
     // способ восстановить исходный порядок строк.
     const string sqlData =
-        "SELECT * FROM " + name + ";";
+        "SELECT * FROM " + name + " ORDER BY row_num;";
 
     sqlite3_stmt* stmt = nullptr;
 
@@ -83,7 +83,7 @@ Eigen::MatrixXf read_matrix(sqlite3* db, int size_x, int size_y, string name) {
     if (sqlite3_column_count(stmt) != size_x + 1) {
         const int got = sqlite3_column_count(stmt);
         sqlite3_finalize(stmt);
-        throw std::runtime_error(
+        throw runtime_error(
             "column count mismatch in " + name +
             ": expected " + to_string(size_x + 1) +
             ", got " + to_string(got));
@@ -154,7 +154,7 @@ Eigen::MatrixXf load_matrix(sqlite3* db, int id, string typical_name)
     }
     else {
         sqlite3_finalize(stmt);
-        throw std::runtime_error("id " + to_string(id) + " not found in all_matrices");
+        throw runtime_error("id " + to_string(id) + " not found in all_matrices");
     }
 
     sqlite3_finalize(stmt);
@@ -187,7 +187,7 @@ tuple<Eigen::MatrixXf, Eigen::VectorXf> get_WB(int index) {
     int size_y = all.rows();
 
     Eigen::MatrixXf w = all.block(0, 0, size_y, size_x);
-    Eigen::VectorXf b = all.col(size_x - 1);
+    Eigen::VectorXf b = all.col(size_x);
 
     tuple<Eigen::MatrixXf, Eigen::VectorXf>
         ans = make_tuple(w, b);
@@ -197,43 +197,122 @@ tuple<Eigen::MatrixXf, Eigen::VectorXf> get_WB(int index) {
 
 
 
+tuple<Eigen::VectorXf, Eigen::VectorXf> random_training_sample() {
+    sqlite3* db = nullptr;
+    if (sqlite3_open("data/training_data.db", &db) != SQLITE_OK)
+        throw runtime_error("cannot open data/training_data.db");
 
-
-// Предполагается, что таблица называется "words".
-// Возвращает пару: {слово, вектор из 9 чисел}.
-tuple<string, Eigen::VectorXf> get_random_word() {
-    sqlite3* db;
-    int rc = sqlite3_open("data/training_data.db", &db);
-    if (rc != SQLITE_OK) {
+    // 1) Верхняя граница id.
+    sqlite3_stmt* stmt = nullptr;
+    if (sqlite3_prepare_v2(db, "SELECT MAX(id) FROM training_data;",
+        -1, &stmt, nullptr) != SQLITE_OK) {
+        const string err = sqlite3_errmsg(db);
         sqlite3_close(db);
-        throw "Cannot open database";
+        throw runtime_error(err);
+    }
+    int n = -1;
+    if (sqlite3_step(stmt) == SQLITE_ROW)
+        n = sqlite3_column_int(stmt, 0);
+    sqlite3_finalize(stmt);
+
+    if (n <= 0) {
+        sqlite3_close(db);
+        throw runtime_error("training_data is empty");
     }
 
-    const char* sql = "SELECT * FROM training_data ORDER BY RANDOM() LIMIT 1;";
+    // 2) Случайный id от 0 до n.
+    const int rid = rand() % (n + 1);
+    //cout << "'random' id: " << rid << endl;
+
+    // 3) Достаём строку по id.
+    if (sqlite3_prepare_v2(db, "SELECT * FROM training_data WHERE id = ?1;",
+        -1, &stmt, nullptr) != SQLITE_OK) {
+        const string err = sqlite3_errmsg(db);
+        sqlite3_close(db);
+        throw runtime_error(err);
+    }
+    sqlite3_bind_int(stmt, 1, rid);
+
+    if (sqlite3_step(stmt) != SQLITE_ROW) {
+        sqlite3_finalize(stmt);
+        sqlite3_close(db);
+        throw runtime_error("no row with id=" + to_string(rid));
+    }
+
+    const int ncols = sqlite3_column_count(stmt);
+    const int n_x = 20;
+    const int n_pos = ncols - 1 - n_x;   // ожидаем 9
+
+    Eigen::VectorXf x(n_x);
+    Eigen::VectorXf y(n_pos);
+    for (int i = 0; i < n_x; ++i)
+        x(i) = static_cast<float>(sqlite3_column_double(stmt, 1 + i));
+    for (int i = 0; i < n_pos; ++i)
+        y(i) = static_cast<float>(sqlite3_column_double(stmt, 1 + n_x + i));
+
+    sqlite3_finalize(stmt);
+    sqlite3_close(db);
+
+    return make_tuple(x, y);
+}
+
+
+
+
+
+tuple<vector<Eigen::VectorXf>, vector<Eigen::VectorXf>> all_training_samples(int in_dataset) {
+    sqlite3* db = nullptr;
+
+    if (in_dataset == 1) {
+        if (sqlite3_open("data/training_data.db", &db) != SQLITE_OK)
+            throw runtime_error("cannot open data/training_data.db");
+    }
+    else {
+        if (sqlite3_open("data/uncnown_data.db", &db) != SQLITE_OK)
+            throw runtime_error("cannot open data/uncnown_data.db");
+    }
 
     sqlite3_stmt* stmt = nullptr;
-    if (sqlite3_prepare_v2(db, sql, -1, &stmt, nullptr) != SQLITE_OK) {
-        throw runtime_error(string("sqlite prepare: ") + sqlite3_errmsg(db));
+    if (sqlite3_prepare_v2(db, "SELECT * FROM training_data ORDER BY RANDOM();",
+        -1, &stmt, nullptr) != SQLITE_OK) {
+        const string err = sqlite3_errmsg(db);
+        sqlite3_close(db);
+        throw runtime_error(err);
     }
 
-    rc = sqlite3_step(stmt);
-    if (rc != SQLITE_ROW) {
-        string err = sqlite3_errmsg(db);
+    vector<Eigen::VectorXf> X;
+    vector<Eigen::VectorXf> Y;
+
+    const int n_x = 20;
+    int rc;
+    while ((rc = sqlite3_step(stmt)) == SQLITE_ROW) {
+        const int ncols = sqlite3_column_count(stmt);
+        const int n_pos = ncols - 1 - n_x;   // ожидаем 9
+
+        Eigen::VectorXf x(n_x);
+        Eigen::VectorXf y(n_pos);
+
+        for (int i = 0; i < n_x; ++i)
+            x(i) = static_cast<float>(sqlite3_column_double(stmt, 1 + i));
+        for (int i = 0; i < n_pos; ++i)
+            y(i) = static_cast<float>(sqlite3_column_double(stmt, 1 + n_x + i));
+
+        X.push_back(move(x));
+        Y.push_back(move(y));
+    }
+
+    if (rc != SQLITE_DONE) {
+        const string err = sqlite3_errmsg(db);
         sqlite3_finalize(stmt);
-        throw runtime_error("sqlite step: " + err);
-    }
-
-    // Колонка 0 — слово
-    const unsigned char* txt = sqlite3_column_text(stmt, 0);
-    string word = txt ? reinterpret_cast<const char*>(txt) : string();
-
-    // Колонки 1..9 — девять чисел
-    Eigen::VectorXf v(9);
-    for (int i = 0; i < 9; ++i) {
-        v(i) = static_cast<float>(sqlite3_column_double(stmt, i + 1));
+        sqlite3_close(db);
+        throw runtime_error(err);
     }
 
     sqlite3_finalize(stmt);
+    sqlite3_close(db);
 
-    return make_tuple(word, v);
+    if (X.empty())
+        throw runtime_error("training_data is empty");
+
+    return make_tuple(move(X), move(Y));
 }
