@@ -3,5 +3,5 @@
     <Platform Name="x64" />
     <Platform Name="x86" />
   </Configurations>
-  <Project Path="нейронка/нейронка.vcxproj" />
+  <Project Path="нейронка/нейронка.vcxproj" Id="0606d054-0c2d-47e6-8f6b-4682a7eeb0d7" />
 </Solution>
