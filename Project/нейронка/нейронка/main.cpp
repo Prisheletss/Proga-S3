@@ -13,9 +13,9 @@ int main() {
     string line;
     float T;
 
-    cout << "programm started succesfully" << endl;
+    
 
-    ifstream in_file("python_out.txt"); // окрываем файл для чтения
+    ifstream in_file("data/python_out.txt"); // окрываем файл для чтения
     if (in_file.is_open())
     {
         getline(in_file, line);
@@ -32,13 +32,13 @@ int main() {
 
     in_file.close();     // закрываем файл
 
-    cout << "file readed succesfully" << endl;
+    
 
     Eigen::VectorXf ans = perceptron(word, T);
-    cout << "perceptroned succesfully" << endl;
+    
 
     ofstream out_file;          // поток для записи
-    out_file.open("cpp_ans.txt");      // открываем файл для записи
+    out_file.open("data/cpp_ans.txt");      // открываем файл для записи
     if (out_file.is_open())
     {
         for (int i = 0; i < 9; i++) {
@@ -49,7 +49,7 @@ int main() {
 
     out_file.close();
 
-    cout << "all is succes" << endl;
+    
 	
 	return 0;
 }

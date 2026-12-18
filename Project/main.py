@@ -316,9 +316,9 @@ class PartOfSpeechApp:
         word = word_to_vec(word)
 
         try:
-            file = open("нейронка/x64/Debug/python_out.txt", 'x')
+            file = open("data/python_out.txt", 'x')
         except FileExistsError:
-            file = open("нейронка/x64/Debug/python_out.txt", 'w')
+            file = open("data/python_out.txt", 'w')
 
         file.write(str(self.temperature) + '\n')
         for x in word:
@@ -328,13 +328,13 @@ class PartOfSpeechApp:
 
 
         output = subprocess.run(["нейронка/x64/Debug/нейронка.exe", "1"])
-        print("result code:", output)
+        #print("result code:", output)
 
-        file = open("нейронка/x64/Debug/cpp_ans.txt", 'r')
+        file = open("data/cpp_ans.txt", 'r')
         self.values = []
 
         for line in file:
-            self.values.append(float(line))
+            self.values.append(int(float(line)*1000)/10)
 
         self.draw_chart()
 

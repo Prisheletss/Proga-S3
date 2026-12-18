@@ -78,18 +78,15 @@ void perc_iter(Eigen::VectorXf* vec, int index, float (*op)(float)) { // percept
 
 
 Eigen::VectorXf perceptron(Eigen::VectorXf input, float T) {
-    cout << 1 << endl;
     Eigen::VectorXf ans = input;
 
     int n = get_matrices_count();
-    cout << 2 << endl;
+    
     perc_iter(&ans, 0, &sigmoid);
-    cout << 3 << endl;
     perc_iter(&ans, 1, &sigmoid);
-    cout << 4 << endl;
     perc_iter(&ans, 2, &id);
-    cout << 5 << endl;
+    
     ans = softmax(ans, T);
-    cout << 6 << endl;
+    
     return ans;
 }
